@@ -2,7 +2,21 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const fetch = require("node-fetch");
-const { v7: uuidv7 } = require("uuid");
+function uuidv7() {
+  const now = Date.now();
+  const timeHigh = Math.floor(now / 0x100000000);
+  const timeLow = now & 0xffffffff;
+  const rand = new Uint8Array(10);
+  crypto.getRandomValues(rand);
+  const hex = [
+    timeHigh.toString(16).padStart(8, "0"),
+    timeLow.toString(16).padStart(8, "0"),
+    (0x7000 | (rand[0] << 4) | (rand[1] & 0xf)).toString(16),
+    (0x8000 | (rand[2] << 6) | (rand[3] & 0x3f)).toString(16).padStart(4, "0"),
+    Array.from(rand.slice(4)).map(b => b.toString(16).padStart(2, "0")).join(""),
+  ];
+  return `${hex[0].slice(0,8)}-${hex[0].slice(8)}${hex[1].slice(0,4)}-${hex[1].slice(4)}-${hex[2]}-${hex[3]}-${hex[4]}`;
+}
 const Profile = require("./model");
 
 const app = express();
